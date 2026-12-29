@@ -5,7 +5,8 @@ Code for the **Build AI Locally** YouTube series: AI agents that run 100% on you
 | Part | Topic | Video | Code |
 |------|-------|-------|------|
 | 1 | Your first local AI agent: LangGraph + Ollama | [Watch](https://youtu.be/HZ2gZP0m-LI) | [`part1-first-agent/`](part1-first-agent/) |
-| 2 | Memory and more tools | coming soon | |
+| 2 | Memory + more tools: manual search and work orders | [Watch](https://youtu.be/ACw2x6x3W2I) | [`part2-memory-and-tools/`](part2-memory-and-tools/) |
+| 3 | Human approval before the agent acts (final part) | see the channel | [`part3-human-approval/`](part3-human-approval/) |
 
 ## Part 1: what you build
 
@@ -22,6 +23,52 @@ START → agent ──tool call?──→ tools
           │
           └── no tool call ──→ END
 ```
+
+## Part 2: what's new
+
+The same agent, now with:
+
+- **Memory**: `graph.compile(checkpointer=MemorySaver())` plus a `thread_id` per conversation, so follow-up questions like *"What does the manual say about it?"* work.
+- **`search_manual`**: looks up repair steps in a small maintenance manual.
+- **`create_work_order`**: creates a work order (only when the user asks, enforced by the system message).
+- **A chat loop** in the terminal:
+
+```bash
+python part2-memory-and-tools/agent.py
+```
+
+Example conversation:
+
+```
+You: Is pump-01 OK?
+Agent: No. pump-01 is overheating (92 °C) and vibration is too high.
+You: What does the manual say about it?
+Agent: Check the cooling fan and vents, lubricant level, bearings, alignment and bolts.
+You: Create a high-priority work order for it.
+Agent: Done. Created WO-1001 for pump-01 (priority: high).
+```
+
+## Part 3: what's new (final part)
+
+The agent now **asks you before it acts**:
+
+- `create_work_order` calls `interrupt(...)`, which **pauses the graph** and saves its state with the checkpointer.
+- The chat loop shows the request and asks *Approve? (yes/no)*.
+- `app.invoke(Command(resume=answer), config)` continues exactly where it paused.
+- Read-only tools (`get_machine_status`, `search_manual`) still run without asking.
+
+```bash
+python part3-human-approval/agent.py
+```
+
+```
+You: Create a high-priority work order for pump-01.
+⚠️  Approval needed: create a high-priority work order for pump-01 (overheating and high vibration)
+Approve? (yes/no): yes
+Agent: Done. Created WO-1001 for pump-01 (priority: high).
+```
+
+With Parts 1–3 you have a complete local agent: **tools**, **memory** and **human approval**, all running on your own computer.
 
 ## Setup
 
@@ -55,8 +102,12 @@ pytest -q
 ## Files
 
 ```
-part1-first-agent/agent.py   # the agent from Part 1
-tests/test_part1.py          # checks the agent → tools → agent loop
+part1-first-agent/agent.py        # Part 1: the first agent
+part2-memory-and-tools/agent.py   # Part 2: memory + manual + work orders
+tests/test_part1.py               # checks the agent → tools → agent loop
+part3-human-approval/agent.py     # Part 3: human approval with interrupt()
+tests/test_part2.py               # checks memory across turns and the new tools
+tests/test_part3.py               # checks pause → approve / reject → resume
 requirements.txt
 ```
 
