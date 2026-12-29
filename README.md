@@ -6,7 +6,7 @@ Code for the **Build AI Locally** YouTube series: AI agents that run 100% on you
 |------|-------|-------|------|
 | 1 | Your first local AI agent: LangGraph + Ollama | [Watch](https://youtu.be/HZ2gZP0m-LI) | [`part1-first-agent/`](part1-first-agent/) |
 | 2 | Memory + more tools: manual search and work orders | [Watch](https://youtu.be/ACw2x6x3W2I) | [`part2-memory-and-tools/`](part2-memory-and-tools/) |
-| 3 | Human approval before the agent acts (final part) | see the channel | [`part3-human-approval/`](part3-human-approval/) |
+| 3 | Human approval before the agent acts (final part) | watch | [`part3-human-approval/`](part3-human-approval/) |
 
 ## Part 1: what you build
 
